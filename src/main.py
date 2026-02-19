@@ -5,6 +5,8 @@
 from student_service import StudentService
 
 
+
+
 def show_help() -> None:
     print("\nCommands:")
     print("  help    : show this help")
@@ -90,6 +92,11 @@ def main() -> None:
 
         elif command == "":
             continue
+        elif command.startswith("export-json "):
+            path = command.split(" ")[1]
+            student_service.export_students_json(path)
+            print(f"Students exported to {path}")
+        
 
         else:
             print("Unknown command")

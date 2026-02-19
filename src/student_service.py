@@ -6,12 +6,6 @@ import json
 from student import Student
 
 
-
-def export_students_json(self, file_path: str) -> None:
-    data = [{"id": sid, "name": student.name} for sid, student in self.students.items()]
-    with open(file_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-
 class StudentService:
     """Handles student operations in memory."""
 
@@ -78,3 +72,8 @@ class StudentService:
             if s.student_id == student_id:
                 return s
         return None
+    
+    def export_students_json(self, file_path: str) -> None:
+      data = [{"id": sid, "name": student.name} for sid, student in self.students.items()]
+      with open(file_path, "w", encoding="utf-8") as f:
+          json.dump(data, f, ensure_ascii=False, indent=2)
