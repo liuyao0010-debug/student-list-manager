@@ -92,11 +92,18 @@ def main() -> None:
 
         elif command == "":
             continue
+<<<<<<< HEAD
         elif command.startswith("export-json "):
             path = command.split(" ")[1]
             student_service.export_students_json(path)
             print(f"Students exported to {path}")
         
+=======
+        elif command.startswith("export-xml "):
+            path = command.split(" ")[1]
+            student_service.export_students_xml(path)
+            print(f"Students exported to {path}")
+>>>>>>> feature/export-a
 
         else:
             print("Unknown command")

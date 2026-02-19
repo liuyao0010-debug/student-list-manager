@@ -52,28 +52,32 @@ class StudentService:
         for s in self.students:
             print(f"- {s.student_id}: {s.name}")
 
-    def export_students_csv(self, file_path: str) -> None:
-        """Export students to CSV."""
-        with open(file_path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            writer.writerow(["id", "name"])
-            for s in self.students:
-                writer.writerow([s.student_id, s.name])
-
+      # JSON 导出方法（B 的）
     def export_students_json(self, file_path: str) -> None:
-        """Export students to JSON."""
         data = [{"id": s.student_id, "name": s.name} for s in self.students]
         with open(file_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
+    # XML 导出方法（你的）
+    def export_students_xml(self, file_path: str) -> None:
+        from xml.etree.ElementTree import Element, SubElement, tostring
+        from xml.dom import minidom
+
+        root = Element('students')
+
+        for s in self.students:
+            student_elem = SubElement(root, 'student')
+            id_elem = SubElement(student_elem, 'id')
+            id_elem.text = s.student_id
+            name_elem = SubElement(student_elem, 'name')
+            name_elem.text = s.name
+
+        xml_str = minidom.parseString(tostring(root)).toprettyxml(indent="  ")
+        with open(file_path, 'w', encoding='utf-8') as f:
+            f.write(xml_str)
+
     def _find_by_id(self, student_id: str) -> Student | None:
-        """Find a student by ID."""
         for s in self.students:
             if s.student_id == student_id:
                 return s
         return None
-    
-    def export_students_json(self, file_path: str) -> None:
-      data = [{"id": sid, "name": student.name} for sid, student in self.students.items()]
-      with open(file_path, "w", encoding="utf-8") as f:
-          json.dump(data, f, ensure_ascii=False, indent=2)
