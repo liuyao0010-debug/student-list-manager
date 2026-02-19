@@ -1,101 +1,99 @@
 """Command-line interface for the student manager application."""
 
-import shlex
+
+
+
 
 from student_service import StudentService
 
 
-def print_help() -> None:
-    """Prints the list of available CLI commands.
+def show_help() -> None:
+    print("\nCommands:")
+    print("  help    : show this help")
+    print("  list    : display all students")
+    print("  add     : add a student (you will be asked for id and name)")
+    print("  remove  : remove a student (you will be asked for id)")
+    print("  export  : export students to a file (csv or json)")
+    print("  quit    : exit the program\n")
 
-    Returns:
-        None.
-    """
-    print("Available commands:")
-    print("  list")
-    print("  add <id> <name>")
-    print("  remove <id>")
-    print("  export <format> <file_path>  (formats: csv, json)")
-    print("  help")
-    print("  quit")
+
+def ask_non_empty(prompt: str) -> str:
+    """Ask user input until they provide a non-empty string."""
+    while True:
+        value = input(prompt).strip()
+        if value:
+            return value
+        print("Input cannot be empty. Please try again.")
+
+
+def ask_format() -> str:
+    """Ask export format until user enters csv or json."""
+    while True:
+        fmt = input("Format (csv/json): ").strip().lower()
+        if fmt in ("csv", "json"):
+            return fmt
+        print("Invalid format. Please type 'csv' or 'json'.")
 
 
 def main() -> None:
-    """Runs the interactive command-line loop.
-
-    Returns:
-        None.
-    """
-    service: StudentService = StudentService()
+    service = StudentService()
 
     print("Student List Manager")
     print("Type 'help' to show commands.")
 
     while True:
-        raw_command: str = input("> ").strip()
-        if not raw_command:
-            continue
-
-        # Supports quoted names such as: add 10 "Alice Martin"
-        parts: list[str] = shlex.split(raw_command)
-        command: str = parts[0].lower()
+        command = input("> ").strip().lower()
 
         if command == "help":
-            print_help()
+            show_help()
 
         elif command == "list":
             service.print_list()
 
         elif command == "add":
-            if len(parts) < 3:
-                print("Usage: add <id> <name>")
-                continue
+            student_id = ask_non_empty("Student id: ")
+            name = ask_non_empty("Student name: ")
 
-            student_id: str = parts[1]
-            # Everything after id is treated as part of the name.
-            name: str = " ".join(parts[2:])
-
-            if service.add_student(student_id, name):
+            ok = service.add_student(student_id, name)
+            if ok:
                 print(f"Student '{name}' added.")
             else:
                 print(f"A student with id '{student_id}' already exists.")
 
         elif command == "remove":
-            if len(parts) != 2:
-                print("Usage: remove <id>")
-                continue
+            student_id = ask_non_empty("Student id to remove: ")
 
-            student_id: str = parts[1]
-            if service.remove_student(student_id):
+            ok = service.remove_student(student_id)
+            if ok:
                 print(f"Student with id '{student_id}' removed.")
             else:
                 print(f"No student found with id '{student_id}'.")
 
         elif command == "export":
-            if len(parts) != 3:
-                print("Usage: export <format> <file_path>")
-                continue
+            fmt = ask_format()
+            path = ask_non_empty("File path: ")
 
-            export_format: str = parts[1].lower()
-            file_path: str = parts[2]
+            try:
+                if fmt == "csv":
+                    service.export_students_csv(path)
+                    print(f"Students exported to CSV file '{path}'.")
+                else:
+                    service.export_students_json(path)
+                    print(f"Students exported to JSON file '{path}'.")
+            except Exception as e:
+                print(f"Export failed: {e}")
 
-            if export_format == "csv":
-                service.export_students_csv(file_path)
-                print(f"Students exported to CSV file '{file_path}'.")
-            elif export_format == "json":
-                service.export_students_json(file_path)
-                print(f"Students exported to JSON file '{file_path}'.")
-            else:
-                print("Unsupported format. Use 'csv' or 'json'.")
-
-        elif command in {"quit", "exit"}:
-            print("Bye.")
+        elif command in ("quit", "exit"):
+            print("see you")
             break
 
+        elif command == "":
+            continue
+
         else:
-            print("Unknown command.")
-            print_help()
+            print("Unknown command")
 
 
 if __name__ == "__main__":
     main()
+
