@@ -87,6 +87,10 @@ def main() -> None:
 
         elif command == "":
             continue
+        elif command.startswith("export-xml "):
+            path = command.split(" ")[1]
+            student_service.export_students_xml(path)
+            print(f"Students exported to {path}")
 
         else:
             print("Unknown command")
