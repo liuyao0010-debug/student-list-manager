@@ -4,8 +4,6 @@
 import csv
 import json
 from student import Student
-import xml.etree.ElementTree as ET
-from xml.dom import minidom
 
 
 class StudentService:
@@ -77,17 +75,19 @@ class StudentService:
 
 
     def export_students_xml(self, file_path: str) -> None:
-       """Export students to an XML file."""
+        """Export students to an XML file."""
+        from xml.etree.ElementTree import Element, SubElement, tostring
+        from xml.dom import minidom
 
+        root = Element('students')
 
-         root = Element('students')
-      for s in self.students:
-        student_elem = SubElement(root, 'student')
-        id_elem = SubElement(student_elem, 'id')
-        id_elem.text = s.student_id
-        name_elem = SubElement(student_elem, 'name')
-        name_elem.text = s.name
+        for s in self.students:
+            student_elem = SubElement(root, 'student')
+            id_elem = SubElement(student_elem, 'id')
+            id_elem.text = s.student_id
+            name_elem = SubElement(student_elem, 'name')
+            name_elem.text = s.name
 
-      xml_str = minidom.parseString(tostring(root)).toprettyxml(indent="  ")
-      with open(file_path, 'w', encoding='utf-8') as f:
-        f.write(xml_str)
+        xml_str = minidom.parseString(tostring(root)).toprettyxml(indent="  ")
+        with open(file_path, 'w', encoding='utf-8') as f:
+            f.write(xml_str)
