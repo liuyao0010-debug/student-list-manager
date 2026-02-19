@@ -1,110 +1,73 @@
-"""Service layer for student management operations."""
+# src/student_service.py
+"""Service layer for managing students."""
 
 import csv
 import json
-
 from student import Student
 
-
 class StudentService:
-    """Handles in-memory student operations.
+    """Handles student operations in memory."""
 
-    This class exposes methods used by the CLI to list, add, remove, and
-    export students.
-    """
-
-    def __init__(self) -> None:
-        """Initializes an empty in-memory student list."""
-        self._students: list[Student] = []
-
-    def print_list(self) -> None:
-        """Prints all students to stdout.
-
-        Returns:
-            None.
-        """
-        if not self._students:
-            print("No students found.")
-            return
-
-        print("Students:")
-        for student in self._students:
-            print(f"- {student.student_id}: {student.name}")
+    def __init__(self):
+        """Initialize an empty list of students."""
+        self.students = []
 
     def add_student(self, student_id: str, name: str) -> bool:
-        """Adds a student if the id is unique.
+        """Add a student if ID is unique.
 
         Args:
-            student_id: Unique identifier for the student.
-            name: Student display name.
+            student_id: Unique identifier.
+            name: Student's name.
 
         Returns:
-            True if the student was added, False if the id already exists.
+            True if added, False if ID exists.
         """
-        if self._find_by_id(student_id) is not None:
+        if self._find_by_id(student_id):
             return False
-
-        self._students.append(Student(student_id=student_id, name=name))
+        self.students.append(Student(student_id, name))
         return True
 
     def remove_student(self, student_id: str) -> bool:
-        """Removes a student by id.
+        """Remove a student by ID.
 
         Args:
-            student_id: Id of the student to remove.
+            student_id: Student ID to remove.
 
         Returns:
-            True if the student was found and removed, False otherwise.
+            True if removed, False if not found.
         """
-        student: Student | None = self._find_by_id(student_id)
-        if student is None:
+        student = self._find_by_id(student_id)
+        if not student:
             return False
-
-        self._students.remove(student)
+        self.students.remove(student)
         return True
 
+    def print_list(self) -> None:
+        """Print all students."""
+        if not self.students:
+            print("No students found.")
+            return
+        print("Students:")
+        for s in self.students:
+            print(f"- {s.student_id}: {s.name}")
+
     def export_students_csv(self, file_path: str) -> None:
-        """Exports students to a CSV file.
-
-        Args:
-            file_path: Output path for the CSV file.
-
-        Returns:
-            None.
-        """
-        with open(file_path, "w", newline="", encoding="utf-8") as csv_file:
-            writer = csv.writer(csv_file)
+        """Export students to CSV."""
+        with open(file_path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
             writer.writerow(["id", "name"])
-
-            for student in self._students:
-                writer.writerow([student.student_id, student.name])
+            for s in self.students:
+                writer.writerow([s.student_id, s.name])
 
     def export_students_json(self, file_path: str) -> None:
-        """Exports students to a JSON file.
-
-        Args:
-            file_path: Output path for the JSON file.
-
-        Returns:
-            None.
-        """
-        data: list[dict[str, str]] = []
-        for student in self._students:
-            data.append({"id": student.student_id, "name": student.name})
-
-        with open(file_path, "w", encoding="utf-8") as json_file:
-            json.dump(data, json_file, indent=2, ensure_ascii=False)
+        """Export students to JSON."""
+        data = [{"id": s.student_id, "name": s.name} for s in self.students]
+        with open(file_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
 
     def _find_by_id(self, student_id: str) -> Student | None:
-        """Finds a student by id.
-
-        Args:
-            student_id: Id to search for.
-
-        Returns:
-            The matching Student if found, otherwise None.
-        """
-        for student in self._students:
-            if student.student_id == student_id:
-                return student
+        """Find a student by ID."""
+        for s in self.students:
+            if s.student_id == student_id:
+                return s
         return None
