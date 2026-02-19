@@ -2,8 +2,6 @@
 
 
 
-
-
 from student_service import StudentService
 
 
@@ -11,9 +9,9 @@ def show_help() -> None:
     print("\nCommands:")
     print("  help    : show this help")
     print("  list    : display all students")
-    print("  add     : add a student (you will be asked for id and name)")
-    print("  remove  : remove a student (you will be asked for id)")
-    print("  export  : export students to a file (csv or json)")
+    print("  add     : add a student")
+    print("  remove  : remove a student")
+    print("  export  : export students to a file")
     print("  quit    : exit the program\n")
 
 
@@ -23,7 +21,7 @@ def ask_non_empty(prompt: str) -> str:
         value = input(prompt).strip()
         if value:
             return value
-        print("Input cannot be empty. Please try again.")
+        print("Input ne peut pas vide")
 
 
 def ask_format() -> str:
@@ -32,14 +30,15 @@ def ask_format() -> str:
         fmt = input("Format (csv/json): ").strip().lower()
         if fmt in ("csv", "json"):
             return fmt
-        print("Invalid format. Please type 'csv' or 'json'.")
+        print("Invalid format. utiliser 'csv' or 'json'.")
+
 
 
 def main() -> None:
     service = StudentService()
 
     print("Student List Manager")
-    print("Type 'help' to show commands.")
+
 
     while True:
         command = input("> ").strip().lower()
@@ -84,7 +83,9 @@ def main() -> None:
                 print(f"Export failed: {e}")
 
         elif command in ("quit", "exit"):
+
             print("see you")
+
             break
 
         elif command == "":
